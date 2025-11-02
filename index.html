@@ -1,0 +1,98 @@
+tton>
+        <button id="popupStop">停止所有弹窗</button>
+        <button id="musicToggle">暂停音乐</button>
+    </div>
+
+    <script>
+        function audioLoadError() {
+            alert('❌ 音频加载失败！请按以下步骤检查：\n1. 确认音频文件名为"M500001ziKgJ3o5Ipp.mp3"\n2. 确认音频与HTML文件在同一文件夹\n3. 用Chrome浏览器打开本文件');
+        }
+
+        const startLayer = document.getElementById('startLayer');
+        const startBtn = document.getElementById('startBtn');
+        const popupControls = document.getElementById('popupControls');
+        const popupStart = document.getElementById('popupStart');
+        const popupStop = document.getElementById('popupStop');
+        const musicToggle = document.getElementById('musicToggle');
+        const audioElement = document.querySelector('audio');
+
+        let isMusicPlaying = true;
+
+        const tips = [
+            '龙龙多喝水哦~', '龙龙保持微笑呀', '龙龙每天都要元气满满',
+            '龙龙记得吃水果', '龙龙保持好心情', '龙龙好好爱自己', '龙龙我想你了',
+            '龙龙梦想成真', '龙龙期待下次见面', '龙龙天天开心',
+            '龙龙顺顺利利', '龙龙早点休息', '龙龙愿所有烦恼都消失',
+            '龙龙别熬夜', '龙龙今天过得开心嘛', '龙龙天冷了，多穿衣服'
+        ];
+        const bgColors = ['lightpink', 'skyblue', 'lightgreen', 'lavender', 'lightyellow'];
+
+        let isPopupRunning = false;
+        let timerList = [];
+
+        startBtn.addEventListener('click', function() {
+            startLayer.style.display = 'none';
+            popupControls.style.display = 'flex';
+            
+            audioElement.play().then(() => {
+                console.log('音乐开始播放');
+            }).catch(error => {
+                console.log('自动播放失败，需要用户交互才能播放:', error);
+                alert('请点击"播放音乐"按钮开始播放音乐');
+                musicToggle.textContent = '播放音乐';
+                isMusicPlaying = false;
+            });
+        });
+
+        musicToggle.addEventListener('click', function() {
+            if (isMusicPlaying) {
+                audioElement.pause();
+                musicToggle.textContent = '播放音乐';
+            } else {
+                audioElement.play();
+                musicToggle.textContent = '暂停音乐';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        });
+
+        function createWarmPopup() {
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+            popup.textContent = tips[Math.floor(Math.random() * tips.length)];
+            popup.style.backgroundColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+            const x = Math.max(10, Math.random() * (window.innerWidth - 180 - 20));
+            const y = Math.max(20, Math.random() * (window.innerHeight - 80 - 20));
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            document.body.appendChild(popup);
+            const removeTimer = setTimeout(() => {
+                popup.style.opacity = 0;
+                popup.style.transition = 'opacity 1s ease';
+                setTimeout(() => {
+                    if (document.body.contains(popup)) popup.remove();
+                }, 1000);
+            }, 20000);
+            timerList.push(removeTimer);
+        }
+
+        popupStart.addEventListener('click', function() {
+            if (isPopupRunning) return;
+            isPopupRunning = true;
+            const popupTimer = setInterval(createWarmPopup, 100);
+            timerList.push(popupTimer);
+        });
+
+        popupStop.addEventListener('click', function() {
+            isPopupRunning = false;
+            timerList.forEach(timer => clearTimeout(timer));
+            timerList = [];
+            document.querySelectorAll('.popup').forEach(popup => {
+                popup.style.opacity = 0;
+                setTimeout(() => {
+                    if (document.body.contains(popup)) popup.remove();
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
